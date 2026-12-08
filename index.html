@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#10131d">
+  <title>Social Hub</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root{color-scheme:dark;--bg:#10131d;--panel:#1a2030;--muted:#aab3c5;--line:#30394d;--accent:#8b7cff}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f7f8fc;font:16px system-ui,-apple-system,sans-serif;padding:env(safe-area-inset-top) 16px env(safe-area-inset-bottom)}
+    main{max-width:620px;margin:auto;padding:22px 0 36px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+    h1{font-size:27px;margin:0}.sub{color:var(--muted);font-size:13px;margin:5px 0 20px}
+    .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.social{border:1px solid var(--line);background:var(--panel);border-radius:18px;padding:16px;text-align:left;color:white;min-height:112px;cursor:pointer}
+    .social strong{display:block;font-size:17px;margin:9px 0 3px}.social small{color:var(--muted)}.emoji{font-size:25px}
+    section{margin-top:22px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:16px}
+    h2{font-size:18px;margin:0 0 10px}.hint{font-size:13px;color:var(--muted);line-height:1.5}
+    textarea{width:100%;min-height:116px;background:#101624;color:white;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;resize:vertical}
+    select,button{font:inherit;border-radius:12px;padding:12px;border:1px solid var(--line)}
+    select{width:100%;background:#101624;color:white;margin:10px 0}
+    .primary{background:var(--accent);color:white;border:0;font-weight:650;width:100%;margin-top:9px}
+    .secondary{background:#252d40;color:white;width:100%;margin-top:9px}
+    .notice{border-left:3px solid #e5b85c;padding:9px 11px;background:#29271f;border-radius:8px;color:#f1dfb5;font-size:12px;line-height:1.5;margin-top:13px}
+    .foot{color:var(--muted);font-size:12px;text-align:center;margin-top:18px;line-height:1.5}
+    button:active{transform:scale(.99)}a{color:#c6bdff}
+  </style>
+</head>
+<body>
+<main>
+  <div class="top"><h1>✨ Social Hub</h1><span style="font-size:12px;color:#aab3c5">PERSONAL DASHBOARD</span></div>
+  <p class="sub">Your Instagram, Facebook, TikTok and X shortcuts in one Telegram Mini App.</p>
+
+  <div class="grid">
+    <button class="social" onclick="openSocial('instagram')"><span class="emoji">📸</span><strong>Instagram</strong><small>Business account</small></button>
+    <button class="social" onclick="openSocial('facebook')"><span class="emoji">🔵</span><strong>Facebook</strong><small>Personal profile</small></button>
+    <button class="social" onclick="openSocial('tiktok')"><span class="emoji">🎵</span><strong>TikTok</strong><small>Personal account</small></button>
+    <button class="social" onclick="openSocial('x')"><span class="emoji">𝕏</span><strong>X</strong><small>Regular account</small></button>
+  </div>
+
+  <section>
+    <h2>✍️ Quick post composer</h2>
+    <p class="hint">Write your caption once, copy it, then open a platform and paste it into its official composer. This version does not upload or publish automatically.</p>
+    <textarea id="caption" maxlength="5000" placeholder="Write your post or comment here..."></textarea>
+    <label class="hint" for="target">Choose where to continue</label>
+    <select id="target">
+      <option value="instagram">Instagram</option>
+      <option value="facebook">Facebook</option>
+      <option value="tiktok">TikTok</option>
+      <option value="x">X</option>
+    </select>
+    <button class="primary" onclick="copyCaption()">Copy text</button>
+    <button class="secondary" onclick="openSelected()">Open selected platform</button>
+    <div id="status" class="hint" aria-live="polite" style="margin-top:10px"></div>
+    <div class="notice">For comments, open the relevant post in the social app/site, tap its comment field, and paste your copied text. Some platforms may require their official app or external browser for login and full functionality.</div>
+  </section>
+
+  <section>
+    <h2>🔐 Account safety</h2>
+    <p class="hint">Sign in only on the official Instagram, Facebook, TikTok or X website/app. This dashboard never asks for your passwords, login codes or recovery codes.</p>
+  </section>
+  <p class="foot">Social Hub is an independent shortcut dashboard, not an official Meta, TikTok or X product. Platform features and login behavior are controlled by each provider.</p>
+</main>
+<script>
+  const tg = window.Telegram && window.Telegram.WebApp;
+  if (tg) { tg.ready(); tg.expand(); }
+  const urls = {
+    instagram: "https://www.instagram.com/",
+    facebook: "https://www.facebook.com/",
+    tiktok: "https://www.tiktok.com/",
+    x: "https://x.com/"
+  };
+  function openSocial(name) {
+    const url = urls[name];
+    // Navigate the current Mini App webview rather than requesting an external browser.
+    // A platform may still redirect to its own app/browser or restrict embedded login.
+    window.location.assign(url);
+  }
+  function openSelected() { openSocial(document.getElementById("target").value); }
+  async function copyCaption() {
+    const value = document.getElementById("caption").value;
+    const status = document.getElementById("status");
+    if (!value.trim()) { status.textContent = "Write something first."; return; }
+    try {
+      await navigator.clipboard.writeText(value);
+      status.textContent = "Copied. Open the platform and paste your text.";
+    } catch (e) {
+      const box = document.getElementById("caption");
+      box.focus(); box.select();
+      status.textContent = "Select and copy the text manually.";
+    }
+  }
+</script>
+</body>
+</html>
